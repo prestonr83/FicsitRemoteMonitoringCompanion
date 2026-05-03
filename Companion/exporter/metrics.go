@@ -52,6 +52,7 @@ var (
 		Help: "Power consumed on selected power circuit",
 	}, []string{
 		"circuit_id",
+		"associated_circuits",
 	})
 
 	PowerCapacity = RegisterNewGaugeVec(prometheus.GaugeOpts{
@@ -59,6 +60,7 @@ var (
 		Help: "Power capacity on selected power circuit",
 	}, []string{
 		"circuit_id",
+		"associated_circuits",
 	})
 
 	PowerMaxConsumed = RegisterNewGaugeVec(prometheus.GaugeOpts{
@@ -66,6 +68,7 @@ var (
 		Help: "Maximum Power that can be consumed on selected power circuit",
 	}, []string{
 		"circuit_id",
+		"associated_circuits",
 	})
 
 	BatteryDifferential = RegisterNewGaugeVec(prometheus.GaugeOpts{
@@ -73,6 +76,7 @@ var (
 		Help: "Amount of power in excess/deficit going into or out of the battery bank(s). Positive = Charges batteries, Negative = Drains batteries",
 	}, []string{
 		"circuit_id",
+		"associated_circuits",
 	})
 
 	BatteryPercent = RegisterNewGaugeVec(prometheus.GaugeOpts{
@@ -80,6 +84,7 @@ var (
 		Help: "Percentage of battery bank(s) charge",
 	}, []string{
 		"circuit_id",
+		"associated_circuits",
 	})
 
 	BatteryCapacity = RegisterNewGaugeVec(prometheus.GaugeOpts{
@@ -87,6 +92,7 @@ var (
 		Help: "Total capacity of battery bank(s)",
 	}, []string{
 		"circuit_id",
+		"associated_circuits",
 	})
 
 	BatterySecondsEmpty = RegisterNewGaugeVec(prometheus.GaugeOpts{
@@ -94,6 +100,7 @@ var (
 		Help: "Seconds until Batteries are empty",
 	}, []string{
 		"circuit_id",
+		"associated_circuits",
 	})
 
 	BatterySecondsFull = RegisterNewGaugeVec(prometheus.GaugeOpts{
@@ -101,6 +108,7 @@ var (
 		Help: "Seconds until Batteries are full",
 	}, []string{
 		"circuit_id",
+		"associated_circuits",
 	})
 
 	FuseTriggered = RegisterNewGaugeVec(prometheus.GaugeOpts{
@@ -108,5 +116,6 @@ var (
 		Help: "Has the fuse been triggered",
 	}, []string{
 		"circuit_id",
+		"associated_circuits",
 	})
 )

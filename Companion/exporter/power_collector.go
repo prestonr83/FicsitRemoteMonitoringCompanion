@@ -3,6 +3,7 @@ package exporter
 import (
 	"log"
 	"strconv"
+	"strings"
 
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
@@ -30,6 +31,18 @@ type PowerDetails struct {
 	BatteryTimeEmpty    string  `json:"BatteryTimeEmpty"`
 	BatteryTimeFull     string  `json:"BatteryTimeFull"`
 	FuseTriggered       bool    `json:"FuseTriggered"`
+	AssociatedCircuits  []int   `json:"AssociatedCircuits"`
+}
+
+func formatAssociatedCircuits(circuits []int) string {
+	if len(circuits) == 0 {
+		return ""
+	}
+	parts := make([]string, 0, len(circuits))
+	for _, circuit := range circuits {
+		parts = append(parts, strconv.Itoa(circuit))
+	}
+	return strings.Join(parts, ",")
 }
 
 // power max calculated via aggregate.
@@ -123,26 +136,27 @@ func (c *PowerCollector) Collect(frmAddress string, sessionName string) {
 
 	for _, d := range details {
 		circuitId := strconv.FormatFloat(d.CircuitGroupId, 'f', -1, 64)
-		c.metricsDropper.CacheFreshMetricLabel(prometheus.Labels{"url": frmAddress, "session_name": sessionName, "circuit_id": circuitId})
-		PowerConsumed.WithLabelValues(circuitId, frmAddress, sessionName).Set(d.PowerConsumed)
-		PowerCapacity.WithLabelValues(circuitId, frmAddress, sessionName).Set(d.PowerCapacity)
+		associatedCircuits := formatAssociatedCircuits(d.AssociatedCircuits)
+		c.metricsDropper.CacheFreshMetricLabel(prometheus.Labels{"url": frmAddress, "session_name": sessionName, "circuit_id": circuitId, "associated_circuits": associatedCircuits})
+		PowerConsumed.WithLabelValues(circuitId, associatedCircuits, frmAddress, sessionName).Set(d.PowerConsumed)
+		PowerCapacity.WithLabelValues(circuitId, associatedCircuits, frmAddress, sessionName).Set(d.PowerCapacity)
 
 		maxConsumed := calculateMaxPower(d.PowerMaxConsumed, circuitId, frmAddress, sessionName)
-		PowerMaxConsumed.WithLabelValues(circuitId, frmAddress, sessionName).Set(maxConsumed)
+		PowerMaxConsumed.WithLabelValues(circuitId, associatedCircuits, frmAddress, sessionName).Set(maxConsumed)
 
-		BatteryDifferential.WithLabelValues(circuitId, frmAddress, sessionName).Set(d.BatteryDifferential)
-		BatteryPercent.WithLabelValues(circuitId, frmAddress, sessionName).Set(d.BatteryPercent)
-		BatteryCapacity.WithLabelValues(circuitId, frmAddress, sessionName).Set(d.BatteryCapacity)
+		BatteryDifferential.WithLabelValues(circuitId, associatedCircuits, frmAddress, sessionName).Set(d.BatteryDifferential)
+		BatteryPercent.WithLabelValues(circuitId, associatedCircuits, frmAddress, sessionName).Set(d.BatteryPercent)
+		BatteryCapacity.WithLabelValues(circuitId, associatedCircuits, frmAddress, sessionName).Set(d.BatteryCapacity)
 		batterySecondsRemaining := parseTimeSeconds(d.BatteryTimeEmpty)
 		if batterySecondsRemaining != nil {
-			BatterySecondsEmpty.WithLabelValues(circuitId, frmAddress, sessionName).Set(*batterySecondsRemaining)
+			BatterySecondsEmpty.WithLabelValues(circuitId, associatedCircuits, frmAddress, sessionName).Set(*batterySecondsRemaining)
 		}
 		batterySecondsFull := parseTimeSeconds(d.BatteryTimeFull)
 		if batterySecondsFull != nil {
-			BatterySecondsFull.WithLabelValues(circuitId, frmAddress, sessionName).Set(*batterySecondsFull)
+			BatterySecondsFull.WithLabelValues(circuitId, associatedCircuits, frmAddress, sessionName).Set(*batterySecondsFull)
 		}
 		fuseTriggered := parseBool(d.FuseTriggered)
-		FuseTriggered.WithLabelValues(circuitId, frmAddress, sessionName).Set(fuseTriggered)
+		FuseTriggered.WithLabelValues(circuitId, associatedCircuits, frmAddress, sessionName).Set(fuseTriggered)
 	}
 	c.metricsDropper.DropStaleMetricLabels()
 }

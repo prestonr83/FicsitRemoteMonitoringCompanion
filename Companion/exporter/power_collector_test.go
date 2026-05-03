@@ -28,6 +28,7 @@ var _ = Describe("PowerCollector", func() {
 				BatteryTimeEmpty:    "00:00:00",
 				BatteryTimeFull:     "33:22:11",
 				FuseTriggered:       false,
+				AssociatedCircuits:  []int{21, 22},
 			},
 			{
 				CircuitGroupId:      2,
@@ -40,6 +41,7 @@ var _ = Describe("PowerCollector", func() {
 				BatteryTimeEmpty:    "00:3:00",
 				BatteryTimeFull:     "00:00:00",
 				FuseTriggered:       true,
+				AssociatedCircuits:  []int{23},
 			},
 		})
 	})
@@ -52,7 +54,7 @@ var _ = Describe("PowerCollector", func() {
 		It("sets the 'power_consumed' metric with the right labels", func() {
 			collector.Collect(url, sessionName)
 
-			val, err := gaugeValue(exporter.PowerConsumed, "1", url, sessionName)
+			val, err := gaugeValue(exporter.PowerConsumed, "1", "21,22", url, sessionName)
 
 			Expect(err).ToNot(HaveOccurred())
 			Expect(val).To(Equal(float64(30)))
@@ -60,7 +62,7 @@ var _ = Describe("PowerCollector", func() {
 		It("sets the 'battery_seconds_full' metric with the right labels", func() {
 			collector.Collect(url, sessionName)
 
-			val, err := gaugeValue(exporter.BatterySecondsFull, "1", url, sessionName)
+			val, err := gaugeValue(exporter.BatterySecondsFull, "1", "21,22", url, sessionName)
 
 			Expect(err).ToNot(HaveOccurred())
 			Expect(val).To(Equal(float64(120131)))
@@ -68,23 +70,23 @@ var _ = Describe("PowerCollector", func() {
 		It("sets the 'fuse_triggered' metric with the right labels", func() {
 			collector.Collect(url, sessionName)
 
-			val, err := gaugeValue(exporter.FuseTriggered, "1", url, sessionName)
+			val, err := gaugeValue(exporter.FuseTriggered, "1", "21,22", url, sessionName)
 
 			Expect(err).ToNot(HaveOccurred())
 			Expect(val).To(Equal(float64(0)))
 
-			val2, _ := gaugeValue(exporter.FuseTriggered, "2", url, sessionName)
+			val2, _ := gaugeValue(exporter.FuseTriggered, "2", "23", url, sessionName)
 			Expect(val2).To(Equal(float64(1)))
 		})
 		It("sets the 'battery_differential' metric with the right labels", func() {
 			collector.Collect(url, sessionName)
 
-			val, err := gaugeValue(exporter.BatteryDifferential, "1", url, sessionName)
+			val, err := gaugeValue(exporter.BatteryDifferential, "1", "21,22", url, sessionName)
 
 			Expect(err).ToNot(HaveOccurred())
 			Expect(val).To(Equal(float64(12)))
 
-			val2, _ := gaugeValue(exporter.BatteryDifferential, "2", url, sessionName)
+			val2, _ := gaugeValue(exporter.BatteryDifferential, "2", "23", url, sessionName)
 			Expect(val2).To(Equal(float64(-12)))
 		})
 		It("corrects max power when calculated is higher", func() {
@@ -101,7 +103,7 @@ var _ = Describe("PowerCollector", func() {
 			exporter.VehicleStationPowerMax.WithLabelValues("1", url, sessionName).Set(100.0)
 			collector.Collect(url, sessionName)
 
-			val, err := gaugeValue(exporter.PowerMaxConsumed, "1", url, sessionName)
+			val, err := gaugeValue(exporter.PowerMaxConsumed, "1", "21,22", url, sessionName)
 
 			Expect(err).ToNot(HaveOccurred())
 			Expect(val).To(Equal(1100.0))
