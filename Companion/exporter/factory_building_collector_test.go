@@ -21,7 +21,9 @@ var _ = Describe("FactoryBuildingCollector", func() {
 
 		FRMServer.ReturnsFactoryBuildings([]exporter.BuildingDetail{
 			{
-				Building: "Smelter",
+				Id:        "smelter-1",
+				Building:  "Smelter",
+				ClassName: "Build_SmelterMk1_C",
 				Location: exporter.Location{
 					X:        100.0,
 					Y:        200.0,
@@ -53,11 +55,14 @@ var _ = Describe("FactoryBuildingCollector", func() {
 				},
 				ManuSpeed:      100.0,
 				IsConfigured:   false,
-				IsProducing:    false,
+				IsProducing:    true,
 				IsPaused:       false,
 				CircuitGroupId: 0,
+				Somersloops:    1,
+				PowerShards:    2,
 				PowerInfo: exporter.PowerInfo{
 					CircuitGroupId:   1,
+					CircuitId:        22,
 					PowerConsumed:    23,
 					MaxPowerConsumed: 4,
 				},
@@ -84,7 +89,7 @@ var _ = Describe("FactoryBuildingCollector", func() {
 	Describe("Machine item production metrics", func() {
 		It("records a metric with labels for the produced item name, machine type, and x, y, z coordinates", func() {
 			collector.Collect(url, sessionName)
-			metric, err := getMetric(exporter.MachineItemsProducedPerMin, "Iron Ingot", "Smelter", "100", "200", "-300", url, sessionName)
+			metric, err := getMetric(exporter.MachineItemsProducedPerMin, "Iron Ingot", "Smelter", "100", "200", "-300", "Build_SmelterMk1_C", "smelter-1", "1", "2", "false", "true", "22", "1", url, sessionName)
 			Expect(err).ToNot(HaveOccurred())
 			Expect(metric).ToNot(BeNil())
 		})
@@ -92,7 +97,7 @@ var _ = Describe("FactoryBuildingCollector", func() {
 		It("records the current production figure as the metric value", func() {
 			collector.Collect(url, sessionName)
 
-			val, err := gaugeValue(exporter.MachineItemsProducedPerMin, "Iron Ingot", "Smelter", "100", "200", "-300", url, sessionName)
+			val, err := gaugeValue(exporter.MachineItemsProducedPerMin, "Iron Ingot", "Smelter", "100", "200", "-300", "Build_SmelterMk1_C", "smelter-1", "1", "2", "false", "true", "22", "1", url, sessionName)
 			Expect(err).ToNot(HaveOccurred())
 			Expect(val).To(Equal(float64(10.0)))
 		})
@@ -101,11 +106,11 @@ var _ = Describe("FactoryBuildingCollector", func() {
 			It("records a metric per item", func() {
 				collector.Collect(url, sessionName)
 
-				ironIngots, err := gaugeValue(exporter.MachineItemsProducedPerMin, "Iron Ingot", "Smelter", "100", "200", "-300", url, sessionName)
+				ironIngots, err := gaugeValue(exporter.MachineItemsProducedPerMin, "Iron Ingot", "Smelter", "100", "200", "-300", "Build_SmelterMk1_C", "smelter-1", "1", "2", "false", "true", "22", "1", url, sessionName)
 				Expect(err).ToNot(HaveOccurred())
 				Expect(ironIngots).To(Equal(float64(10.0)))
 
-				ironNothing, err := gaugeValue(exporter.MachineItemsProducedPerMin, "Iron Nothing", "Smelter", "100", "200", "-300", url, sessionName)
+				ironNothing, err := gaugeValue(exporter.MachineItemsProducedPerMin, "Iron Nothing", "Smelter", "100", "200", "-300", "Build_SmelterMk1_C", "smelter-1", "1", "2", "false", "true", "22", "1", url, sessionName)
 				Expect(err).ToNot(HaveOccurred())
 				Expect(ironNothing).To(Equal(float64(1000.0)))
 			})
@@ -115,7 +120,7 @@ var _ = Describe("FactoryBuildingCollector", func() {
 	Describe("Machine item production efficiency metrics", func() {
 		It("records a metric with labels for the produced item name, machine type, and x, y, z coordinates", func() {
 			collector.Collect(url, sessionName)
-			metric, err := getMetric(exporter.MachineItemsProducedEffiency, "Iron Ingot", "Smelter", "100", "200", "-300", url, sessionName)
+			metric, err := getMetric(exporter.MachineItemsProducedEffiency, "Iron Ingot", "Smelter", "100", "200", "-300", "Build_SmelterMk1_C", "smelter-1", "1", "2", "false", "true", "22", "1", url, sessionName)
 			Expect(err).ToNot(HaveOccurred())
 			Expect(metric).ToNot(BeNil())
 		})
@@ -123,7 +128,7 @@ var _ = Describe("FactoryBuildingCollector", func() {
 		It("records the current production efficiency as the metric value", func() {
 			collector.Collect(url, sessionName)
 
-			val, err := gaugeValue(exporter.MachineItemsProducedEffiency, "Iron Ingot", "Smelter", "100", "200", "-300", url, sessionName)
+			val, err := gaugeValue(exporter.MachineItemsProducedEffiency, "Iron Ingot", "Smelter", "100", "200", "-300", "Build_SmelterMk1_C", "smelter-1", "1", "2", "false", "true", "22", "1", url, sessionName)
 			Expect(err).ToNot(HaveOccurred())
 			Expect(val).To(Equal(float64(0.5)))
 		})
@@ -132,11 +137,11 @@ var _ = Describe("FactoryBuildingCollector", func() {
 			It("records a metric per item", func() {
 				collector.Collect(url, sessionName)
 
-				ironIngots, err := gaugeValue(exporter.MachineItemsProducedEffiency, "Iron Ingot", "Smelter", "100", "200", "-300", url, sessionName)
+				ironIngots, err := gaugeValue(exporter.MachineItemsProducedEffiency, "Iron Ingot", "Smelter", "100", "200", "-300", "Build_SmelterMk1_C", "smelter-1", "1", "2", "false", "true", "22", "1", url, sessionName)
 				Expect(err).ToNot(HaveOccurred())
 				Expect(ironIngots).To(Equal(float64(0.5)))
 
-				ironNothing, err := gaugeValue(exporter.MachineItemsProducedEffiency, "Iron Nothing", "Smelter", "100", "200", "-300", url, sessionName)
+				ironNothing, err := gaugeValue(exporter.MachineItemsProducedEffiency, "Iron Nothing", "Smelter", "100", "200", "-300", "Build_SmelterMk1_C", "smelter-1", "1", "2", "false", "true", "22", "1", url, sessionName)
 				Expect(err).ToNot(HaveOccurred())
 				Expect(ironNothing).To(Equal(float64(0.25)))
 			})

@@ -1,7 +1,9 @@
 package exporter
 
 type BuildingDetail struct {
+	Id             string       `json:"ID"`
 	Building       string       `json:"Name"`
+	ClassName      string       `json:"ClassName"`
 	Location       Location     `json:"location"`
 	Recipe         string       `json:"Recipe"`
 	Production     []Production `json:"production"`
@@ -13,6 +15,7 @@ type BuildingDetail struct {
 	CircuitGroupId int          `json:"CircuitGroupID"`
 	PowerInfo      PowerInfo    `json:"PowerInfo"`
 	Somersloops    float64      `json:"Somersloops"`
+	PowerShards    float64      `json:"PowerShards"`
 }
 
 type Production struct {

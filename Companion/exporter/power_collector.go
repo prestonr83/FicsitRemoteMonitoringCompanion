@@ -11,6 +11,7 @@ import (
 
 type PowerInfo struct {
 	CircuitGroupId   float64 `json:"CircuitGroupID"`
+	CircuitId        float64 `json:"CircuitID"`
 	PowerConsumed    float64 `json:"PowerConsumed"`
 	MaxPowerConsumed float64 `json:"MaxPowerConsumed"`
 }

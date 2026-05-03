@@ -14,6 +14,14 @@ var (
 		"x",
 		"y",
 		"z",
+		"class_name",
+		"id",
+		"somersloops",
+		"power_shards",
+		"is_paused",
+		"is_producing",
+		"circuit_id",
+		"circuit_group_id",
 	})
 
 	MachineItemsProducedEffiency = RegisterNewGaugeVec(prometheus.GaugeOpts{
@@ -25,6 +33,14 @@ var (
 		"x",
 		"y",
 		"z",
+		"class_name",
+		"id",
+		"somersloops",
+		"power_shards",
+		"is_paused",
+		"is_producing",
+		"circuit_id",
+		"circuit_group_id",
 	})
 	FactoryPower = RegisterNewGaugeVec(prometheus.GaugeOpts{
 		Name: "factory_power",
