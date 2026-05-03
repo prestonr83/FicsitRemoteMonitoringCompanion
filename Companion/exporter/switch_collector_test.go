@@ -38,18 +38,10 @@ var _ = Describe("SwitchCollector", func() {
 		collector = nil
 	})
 
-	It("sets switch connection and state metrics with the right labels", func() {
+	It("sets switch state metrics with the right labels", func() {
 		collector.Collect(url, sessionName)
 
 		labels := []string{"switch-1", "Main switch", "PriorityPowerSwitch", "100", "200", "300", "21", "22", "true", "false", "3", url, sessionName}
-
-		connected0, err := gaugeValue(exporter.SwitchConnected0, labels...)
-		Expect(err).ToNot(HaveOccurred())
-		Expect(connected0).To(Equal(float64(21)))
-
-		connected1, err := gaugeValue(exporter.SwitchConnected1, labels...)
-		Expect(err).ToNot(HaveOccurred())
-		Expect(connected1).To(Equal(float64(22)))
 
 		isOn, err := gaugeValue(exporter.SwitchIsOn, labels...)
 		Expect(err).ToNot(HaveOccurred())

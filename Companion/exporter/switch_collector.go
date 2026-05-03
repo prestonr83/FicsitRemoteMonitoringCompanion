@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"log"
 	"strconv"
-	"strings"
 
 	"github.com/prometheus/client_golang/prometheus"
 )
@@ -34,8 +33,6 @@ func NewSwitchCollector(endpoint string) *SwitchCollector {
 	return &SwitchCollector{
 		endpoint: endpoint,
 		metricsDropper: NewMetricsDropper(
-			SwitchConnected0,
-			SwitchConnected1,
 			SwitchIsOn,
 		),
 	}
@@ -59,36 +56,6 @@ func switchLabelValue(value any) string {
 		return strconv.FormatBool(v)
 	default:
 		return fmt.Sprint(v)
-	}
-}
-
-func switchMetricValue(value any) float64 {
-	switch v := value.(type) {
-	case nil:
-		return 0
-	case bool:
-		return parseBool(v)
-	case float64:
-		return v
-	case float32:
-		return float64(v)
-	case int:
-		return float64(v)
-	case int64:
-		return float64(v)
-	case string:
-		parsed, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
-		if err == nil {
-			return parsed
-		}
-		switch strings.ToLower(strings.TrimSpace(v)) {
-		case "true", "on", "yes":
-			return 1
-		default:
-			return 0
-		}
-	default:
-		return 0
 	}
 }
 
@@ -143,8 +110,6 @@ func (c *SwitchCollector) Collect(frmAddress string, sessionName string) {
 			"priority":    labels[10],
 		})
 		allLabels := append(labels, frmAddress, sessionName)
-		SwitchConnected0.WithLabelValues(allLabels...).Set(switchMetricValue(d.Connected0))
-		SwitchConnected1.WithLabelValues(allLabels...).Set(switchMetricValue(d.Connected1))
 		SwitchIsOn.WithLabelValues(allLabels...).Set(parseBool(d.IsOn))
 	}
 	c.metricsDropper.DropStaleMetricLabels()
